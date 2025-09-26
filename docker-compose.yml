@@ -1,0 +1,47 @@
+services:
+  auth_service:
+    build: .
+    container_name: ved-service
+    image: ved-service:1.0.0
+    labels:
+      app_name: Bitforce-Ved-Service
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    cap_add:
+      - SYS_PTRACE
+    env_file:
+      - .env
+    command: >
+      sh -c "
+        sleep 5 &&
+        uv run granian --interface asgi --host 0.0.0.0 --port 8000 --workers 3 --loop uvloop src.main:app
+      "
+    ports:
+      - "8000:8000"
+    networks:
+      - app_network
+    depends_on:
+      - postgres
+    restart: no
+
+  postgres:
+    container_name: postgres
+    image: postgres:17-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app_network
+
+networks:
+  app_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
