@@ -1,0 +1,4 @@
+class LeadAlreadyExistsError(Exception):
+    pass
+
+
